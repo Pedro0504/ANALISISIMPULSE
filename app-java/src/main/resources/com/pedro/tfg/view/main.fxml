@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.pedro.tfg.controller.MainController"
+            prefWidth="1100" prefHeight="700">
+    <top>
+        <ToolBar>
+            <Button text="Abrir archivo" onAction="#onAbrir"/>
+            <Separator/>
+            <Button fx:id="btnDescribir" text="Estadística" onAction="#onDescribir" disable="true"/>
+            <ComboBox fx:id="cbMetodo"/>
+            <Button fx:id="btnCorrelacion" text="Correlación" onAction="#onCorrelacion" disable="true"/>
+        </ToolBar>
+    </top>
+
+    <left>
+        <VBox spacing="8" prefWidth="240">
+            <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+            <Label text="Agrupar" styleClass="titulo"/>
+            <ComboBox fx:id="cbGrupo" promptText="Agrupar por" maxWidth="Infinity"/>
+            <ComboBox fx:id="cbValor" promptText="Columna de valor" maxWidth="Infinity"/>
+            <ComboBox fx:id="cbFuncion" maxWidth="Infinity"/>
+            <Button fx:id="btnAgrupar" text="Agrupar" onAction="#onAgrupar" disable="true" maxWidth="Infinity"/>
+            <Separator/>
+            <Label text="Regresión lineal" styleClass="titulo"/>
+            <ComboBox fx:id="cbObjetivo" promptText="Variable objetivo" maxWidth="Infinity"/>
+            <Label text="Predictoras (Ctrl + clic)"/>
+            <ListView fx:id="lvPredictoras" prefHeight="150"/>
+            <Button fx:id="btnRegresion" text="Calcular regresión" onAction="#onRegresion" disable="true" maxWidth="Infinity"/>
+        </VBox>
+    </left>
+
+    <center>
+        <TabPane fx:id="tabs">
+            <Tab text="Datos" closable="false">
+                <content><TableView fx:id="tablaDatos"/></content>
+            </Tab>
+            <Tab text="Resultados" closable="false">
+                <content>
+                    <VBox>
+                        <TextArea fx:id="txtResumen" editable="false" prefRowCount="5"/>
+                        <TableView fx:id="tablaResultados" VBox.vgrow="ALWAYS"/>
+                    </VBox>
+                </content>
+            </Tab>
+        </TabPane>
+    </center>
+
+    <bottom>
+        <Label fx:id="lblEstado" text="Sin datos cargados">
+            <padding><Insets top="4" right="10" bottom="4" left="10"/></padding>
+        </Label>
+    </bottom>
+</BorderPane>

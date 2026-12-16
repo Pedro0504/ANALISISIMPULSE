@@ -1,0 +1,8 @@
+engine-python/.venv/
+__pycache__/
+app-java/target/
+app-java/nbactions.xml
+.class
+.log
+
+
