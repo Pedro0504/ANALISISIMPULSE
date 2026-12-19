@@ -56,8 +56,9 @@ public class PythonBridge implements AutoCloseable{
     
     @Override
     public void close(){
-        try {send("exit", null); } catch(IOException ignored){
-        process.destroy();}
+        try {send("exit", null); } catch(IOException ignored){}
+        process.destroy();
     }
+    
     
 }

@@ -3,7 +3,7 @@ from handlers.comun import tabla, requiere_df
 FUNCIONES = {"mean", "sum", "count", "min", "max", "median"}
 METODOS = {"pearson", "spearman", "kendall"}
 
-def describe(state):
+def describe(state, params):
     df = requiere_df(state)
     num = df.select_dtypes("number")
     if num.empty:
@@ -30,6 +30,6 @@ def groupby(state, params):
     for col in (por, valor):
         if col not in df.columns:
             raise ValueError(f"No existe la columna: {col}")
-    res = df.groupby(por)[valor].agg(func).round(3).resert_index()
+    res = df.groupby(por)[valor].agg(func).round(3).reset_index()
     return tabla(res)
     

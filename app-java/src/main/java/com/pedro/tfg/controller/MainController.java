@@ -11,6 +11,8 @@ import com.pedro.tfg.model.TableData;
 import com.pedro.tfg.service.AnalysisService;
 import com.pedro.tfg.util.TableUtil;
 import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
@@ -86,10 +88,67 @@ public class MainController {
 
     @FXML
     private void onAgrupar() {
+        String grupo = cbGrupo.getValue();
+        String valor = cbValor.getValue();
+        String funcion = cbFuncion.getValue();
+        
+        if(grupo == null || valor == null || funcion== null){
+            Alert alerta = new Alert(Alert.AlertType.WARNING);
+            alerta.setTitle("Datos Incompletos");
+            alerta.setHeaderText("No se puede realizar la agrupación");
+            alerta.setContentText("Debes seleccionar una columna de agrupación, una columna de valores y una función");
+            alerta.showAndWait();
+            
+            return;
+            
+        }
+        
+        ejecutar("Agrupando columnas...", ()-> service.groupby(grupo, valor, funcion), t-> mostrarTabla(t, "Agrupar por columnas"));
+
     }
 
     @FXML
     private void onRegresion() {
+        String objetivo = cbObjetivo.getValue();
+        
+        List<String> predictoras = new ArrayList<>(lvPredictoras.getSelectionModel().getSelectedItems());
+        
+        if(objetivo == null || predictoras.isEmpty()){
+            Alert alerta = new Alert(Alert.AlertType.WARNING);
+            alerta.setTitle("Selección incompleta");
+            alerta.setHeaderText("No se puede realizar la regresión");
+            alerta.setContentText("Sleecciona una variable objetivo y al menos una variable predictora");
+            
+            alerta.showAndWait();
+            return;
+            
+        }
+        if(predictoras.contains(objetivo)){
+            Alert alerta = new Alert(Alert.AlertType.WARNING);
+            alerta.setTitle("Selección incorrecta");
+            alerta.setHeaderText("Variables incompatibles");
+            alerta.setContentText("La variable objetivo no puede ser parte de las predictoras");
+            alerta.showAndWait();
+            
+            return;
+        }
+        ejecutar("Calculando regresión...", ()-> service.regression(objetivo, predictoras),
+        r->{
+            TableUtil.fill(tablaResultados, r.coefficient());
+            txtResumen.setText(
+                    "REGRESIÓN LINEAL\n\n"
+                    + "Variable objetivo: " + objetivo + "\n"
+                    + "Variables predictoras: " + predictoras + "\n\n"
+                    + "R2: " + r.r2()+ "\n"
+                    + "MAE: " + r.mae()+ "\n"
+                    + "RMSE: " + r.rmse() + "\n"
+                    + "Filas utilizadas: " + r.rowsUsed() 
+            );
+            tabs.getSelectionModel().select(1);
+            lblEstado.setText("Regresión terminada");    
+        }
+        );
+         
     }
     
     @FXML
@@ -99,7 +158,7 @@ public class MainController {
             @Override protected T call() throws Exception{
             return trabajo.call();}
         };
-        task.setOnCancelled(e -> alTerminar.accept(task.getValue()));
+        task.setOnSucceeded(e -> alTerminar.accept(task.getValue()));
         task.setOnFailed(e ->{
             lblEstado.setText("Error");
             mostrarError(task.getException());

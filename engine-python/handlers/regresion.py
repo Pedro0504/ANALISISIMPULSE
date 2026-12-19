@@ -8,17 +8,27 @@ from handlers.comun import tabla, requiere_df
 
 def linear(state, params):
     df = requiere_df(state)
-    objectivo = params.get("features", [])
+    objetivo = params.get("features", [])
+    predictoras = params.get("features", [])
 
     #Pondremos aquí las respuestas que entrega al usuario
 
     if not predictoras:
         raise ValueError("Elige al menos variable predictoras")
-    if objective in predictoras:
-        raise ValueError("Hacen falta al menos 10 filas completas")
+    if objetivo in predictoras:
+        raise ValueError("La variable objetivo no puede ser también predictora.")
+
+    for col in predictoras + [objetivo]:
+        if not is_numeric_dtype(df[col]):
+            raise ValueError(f"La columna '{col}' no es numérica")
+    datos = df[predictoras + [objetivo]].dropna()
+    if len(datos) < 10:
+        raise ValueError("Hacen falta al menos 10 filas completas.")
+    
+
 
     X, y = datos[predictoras], datos[objectivo]
-    X_tr, X_te, y_tr, y_te = train_text_split(X, y, test_size = 0.2, state = 42)
+    X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size = 0.2, state = 42)
 
 
     modelo = LinearRegression().fit(X_tr, y_tr)

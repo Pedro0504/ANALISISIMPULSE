@@ -8,10 +8,10 @@ STATE = {"df": None}
 
 ACTIONS = {
     "load": carga.load,
-    #"describe": estadistica.describe,
-    #"correlation":estadistica.correlation,
-    #"groupby": estadistica.groupby,
-    #"regresion": regresion.linear,
+    "describe": estadistica.describe,
+    "correlation":estadistica.correlation,
+    "groupby": estadistica.groupby,
+    "regression": regresion.linear,
 }
 
 def log(msg):

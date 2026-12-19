@@ -27,7 +27,7 @@ public class AnalysisService {
     public LoadInfo load(Path path) throws IOException{
         JsonObject p = new JsonObject();
         p.addProperty("path",path.toAbsolutePath().toString());
-        JsonObject d = bridge.send("laod", p);
+        JsonObject d = bridge.send("load", p);
         return new LoadInfo(
                 d.get("rows").getAsInt(),
                 d.get("cols").getAsInt(),
@@ -48,7 +48,7 @@ public class AnalysisService {
     }
     
     
-    //Para luego agregar groupby y regression.
+    
     public TableData groupby(String by, String value, String func) throws IOException{
         JsonObject p = new JsonObject();
         p.addProperty("by",by);
@@ -57,7 +57,26 @@ public class AnalysisService {
         return TableData.fromJson(bridge.send("groupby", p));
     }
     
-    public void regression(){
+    public RegressionResult regression(String target, List<String> features) throws IOException{
+        JsonObject p = new JsonObject();
+        p.addProperty("target", target);
+        JsonArray arr = new JsonArray();
+        for (String feature: features){
+            arr.add(feature);
+        }
+        p.add("features", arr);
+        JsonObject d = bridge.send("regression",p);
+        
+        double r2 = d.get("r2").getAsDouble();
+        double mae = d.get("mae").getAsDouble();
+        double rmse = d.get("rmse").getAsDouble();
+        double intercept = d.get("intercept").getAsDouble();
+        int rows_used = d.get("rows_used").getAsInt();
+        
+        TableData coefficients = TableData.fromJson(d.getAsJsonObject("coefficients"));
+        
+        return new RegressionResult(r2, mae, rmse,intercept ,rows_used, coefficients);
+        
         
     }
     

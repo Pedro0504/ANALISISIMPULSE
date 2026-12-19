@@ -9,7 +9,7 @@ def _leer_csv(path):
             return pd.read_csv(path, sep=None, engine= "python", encoding = enc)
         except UnicodeDecodeError:
             continue
-        raise ValueError("No se reconoce la codificación del CSV")
+    raise ValueError("No se reconoce la codificación del CSV")
 
 def load(state, params):
     path = Path(params["path"])

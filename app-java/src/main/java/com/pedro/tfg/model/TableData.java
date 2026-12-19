@@ -28,6 +28,7 @@ public record TableData(List<String> columns, List<List<String>> rows){
             List<String> fila = new ArrayList<>();
             fila.add(texto(index.get(i)));
             data.get(i).getAsJsonArray().forEach(v-> fila.add(texto(v)));
+            rows.add(fila);
         }
         return new TableData(cols, rows);
     }
