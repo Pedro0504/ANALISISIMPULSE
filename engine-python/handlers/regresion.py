@@ -8,7 +8,7 @@ from handlers.comun import tabla, requiere_df
 
 def linear(state, params):
     df = requiere_df(state)
-    objetivo = params.get("features", [])
+    objetivo = params["target"]
     predictoras = params.get("features", [])
 
     #Pondremos aquí las respuestas que entrega al usuario
@@ -27,20 +27,20 @@ def linear(state, params):
     
 
 
-    X, y = datos[predictoras], datos[objectivo]
-    X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size = 0.2, state = 42)
+    X, y = datos[predictoras], datos[objetivo]
+    X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size = 0.2, random_state = 42)
 
 
     modelo = LinearRegression().fit(X_tr, y_tr)
     pred = modelo.predict(X_te)
 
-    coef = pd.DataFrame({"variable":predictoras, "coeficiente": modelo_coef_}).round(4)
+    coef = pd.DataFrame({"variable":predictoras, "coeficiente": modelo.coef_}).round(4)
 
     return {
         "r2": round(float(r2_score(y_te, pred)), 4),
         "mae": round(float(mean_absolute_error(y_te, pred)), 4),
-        "rmse": round(float(mean_square_error(y_te, pred)** 0.5), 4),
+        "rmse": round(float(mean_squared_error(y_te, pred)** 0.5), 4),
         "intercept": round(float(modelo.intercept_), 4),
         "rows_used": len(datos),
-        "coeficientes": tabla(coef),
+        "coefficients": tabla(coef),
     }
