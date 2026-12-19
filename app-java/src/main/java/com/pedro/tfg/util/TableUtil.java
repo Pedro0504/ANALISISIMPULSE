@@ -21,7 +21,7 @@ public final class TableUtil {
     public static void fill(TableView<List<String>> table, TableData data){
         table.getColumns().clear();
         for(int i = 0; i < data.columns().size(); i++){
-            final int col = 1;
+            final int col = i;
             TableColumn<List<String>, String> tc = new TableColumn<>(data.columns().get(i));
             tc.setCellValueFactory(c-> new SimpleStringProperty(c.getValue().get(col)));
             table.getColumns().add(tc);

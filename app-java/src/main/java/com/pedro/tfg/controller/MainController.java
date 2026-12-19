@@ -55,7 +55,7 @@ public class MainController {
     @FXML
     private void onAbrir() {
         FileChooser fc = new FileChooser();
-        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV o Excel", "**.csv", "**.xlsx"));
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV o Excel", "*.csv", "*.xlsx"));
         File f = fc.showOpenDialog(tablaDatos.getScene().getWindow());
         if(f == null) return;
         
@@ -67,7 +67,7 @@ public class MainController {
             lvPredictoras.getItems().setAll(info.numeric());
             activarBotones(true);
             tabs.getSelectionModel().select(0);
-            lblEstado.setText(f.getName() +" . " + info.rows() + "filas . " + info.cols() + " columnas");
+            lblEstado.setText(f.getName() +" . " + info.rows() + "filas · " + info.cols() + " columnas");
         });
         
     }
@@ -117,7 +117,7 @@ public class MainController {
             Alert alerta = new Alert(Alert.AlertType.WARNING);
             alerta.setTitle("Selección incompleta");
             alerta.setHeaderText("No se puede realizar la regresión");
-            alerta.setContentText("Sleecciona una variable objetivo y al menos una variable predictora");
+            alerta.setContentText("Selecciona una variable objetivo y al menos una variable predictora");
             
             alerta.showAndWait();
             return;
@@ -151,7 +151,7 @@ public class MainController {
          
     }
     
-    @FXML
+    
     private <T> void ejecutar(String mensaje, Callable<T> trabajo, Consumer<T> alTerminar){
         lblEstado.setText(mensaje);
         Task<T> task = new Task<>(){
@@ -164,6 +164,7 @@ public class MainController {
             mostrarError(task.getException());
         });
         Thread hilo = new Thread(task);
+        hilo.setDaemon(true);
         hilo.start();
         
     }
