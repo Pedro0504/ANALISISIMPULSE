@@ -1,3 +1,5 @@
+import numpy as np
+from pandas.api.types import is_numeric_dtype
 from handlers.comun import tabla, requiere_df
 
 FUNCIONES = {"mean", "sum", "count", "min", "max", "median"}
@@ -32,4 +34,18 @@ def groupby(state, params):
             raise ValueError(f"No existe la columna: {col}")
     res = df.groupby(por)[valor].agg(func).round(3).reset_index()
     return tabla(res)
+
+
+def histogram(state, params):
+    df = requiere_df(state)
+    col = params["column"]
+    bins = int(params.get("bins", 10))
+    if col not in df.columns or not is_numeric_dtype(df[col]):
+        raise ValueError(f"la columna '{col}' no es numérica")
+
+    valores = df[col].dropna()
+    counts, edges = np.histogram(valores, bins=bins)
+    labels = [f"{edges[i]: .1f}-{edges[i+1]:.1f}" for i in range(len(counts))]
+
+    return{"column": col, "labels": labels, "counts": counts.tolist()}
     

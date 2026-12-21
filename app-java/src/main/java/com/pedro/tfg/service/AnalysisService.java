@@ -72,17 +72,38 @@ public class AnalysisService {
         double rmse = d.get("rmse").getAsDouble();
         double intercept = d.get("intercept").getAsDouble();
         int rows_used = d.get("rows_used").getAsInt();
+        JsonObject plot = d.getAsJsonObject("plot");
+        List<Double> real = toDoubles(plot.getAsJsonArray("real"));
+        List<Double> predicho = toDoubles(plot.getAsJsonArray("pred"));
         
         TableData coefficients = TableData.fromJson(d.getAsJsonObject("coefficients"));
         
-        return new RegressionResult(r2, mae, rmse,intercept ,rows_used, coefficients);
+        return new RegressionResult(r2, mae, rmse,intercept ,rows_used, coefficients , real, predicho);
         
         
+    }
+    
+    public Histograma histograma(String column, int bins) throws IOException{
+        JsonObject p = new JsonObject();
+        p.addProperty("column", column);
+        p.addProperty("bins", bins);
+        JsonObject d = bridge.send("histogram", p);
+        return new Histograma(
+                d.get("column").getAsString(),
+                toList(d.getAsJsonArray("labels")),
+                toDoubles(d.getAsJsonArray("counts"))
+        );
     }
     
     private static List<String> toList(JsonArray arr){
         List<String> lista = new ArrayList<>();
         arr.forEach(e -> lista.add(e.getAsString()));
+        return lista;
+        
+    }
+    private static List<Double> toDoubles(JsonArray arr){
+        List<Double> lista = new ArrayList();
+        arr.forEach(e-> lista.add(e.getAsDouble()));
         return lista;
     }
 }

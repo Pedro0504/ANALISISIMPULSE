@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.Properties;
+import atlantafx.base.theme.PrimerLight;
 
 
 
@@ -31,6 +32,8 @@ public class App extends Application {
     
     @Override
     public void start(Stage stage) throws Exception {
+        
+        Application.setUserAgentStylesheet(new PrimerLight().getUserAgentStylesheet());
         
         Properties cfg = new Properties();
         try (InputStream in = App.class.getResourceAsStream("config.properties")){

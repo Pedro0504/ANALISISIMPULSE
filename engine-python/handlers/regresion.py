@@ -36,6 +36,8 @@ def linear(state, params):
 
     coef = pd.DataFrame({"variable":predictoras, "coeficiente": modelo.coef_}).round(4)
 
+    pred_todo = modelo.predict(X)
+
     return {
         "r2": round(float(r2_score(y_te, pred)), 4),
         "mae": round(float(mean_absolute_error(y_te, pred)), 4),
@@ -43,4 +45,7 @@ def linear(state, params):
         "intercept": round(float(modelo.intercept_), 4),
         "rows_used": len(datos),
         "coefficients": tabla(coef),
+        "plot":{
+            "real": [round(float(v), 4) for v in y],
+            "pred": [round(float(v), 4) for v in pred_todo]}
     }

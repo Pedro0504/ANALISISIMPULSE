@@ -5,53 +5,85 @@
 
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.pedro.tfg.controller.MainController"
-            prefWidth="1100" prefHeight="700">
+            prefWidth="1100" prefHeight="580" styleClass="app">
+    <!--A partir de aquí mostramos los elementos, lo primero es poner la cabecera-->
     <top>
-        <ToolBar>
-            <Button text="Abrir archivo" onAction="#onAbrir"/>
-            <Separator/>
-            <Button fx:id="btnDescribir" text="Estadística" onAction="#onDescribir" disable="true"/>
-            <ComboBox fx:id="cbMetodo"/>
-            <Button fx:id="btnCorrelacion" text="Correlación" onAction="#onCorrelacion" disable="true"/>
-        </ToolBar>
+        <HBox styleClass = "cabecera" alignment="CENTER_LEFT" spacing="12">
+            <Label text= "AnalysisImpulse" styleClass= "titulo-app"/>
+            <Label fx:id="lblArchivo" text="Ningún archivo abierto" styleClass="subtitulo"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Abrir archivo" onAction="#onAbrir" styleClass="accent"/>
+            <Button fx:id="btnTema" text="Modo Oscuro" onAction ="#onTema" styleClass="button-outlined"/>
+        </HBox>
     </top>
-
+    <!--A continuación el panel lateral-->
+    
+    
     <left>
-        <VBox spacing="8" prefWidth="240">
-            <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
-            <Label text="Agrupar" styleClass="titulo"/>
-            <ComboBox fx:id="cbGrupo" promptText="Agrupar por" maxWidth="Infinity"/>
-            <ComboBox fx:id="cbValor" promptText="Columna de valor" maxWidth="Infinity"/>
-            <ComboBox fx:id="cbFuncion" maxWidth="Infinity"/>
-            <Button fx:id="btnAgrupar" text="Agrupar" onAction="#onAgrupar" disable="true" maxWidth="Infinity"/>
-            <Separator/>
-            <Label text="Regresión lineal" styleClass="titulo"/>
-            <ComboBox fx:id="cbObjetivo" promptText="Variable objetivo" maxWidth="Infinity"/>
-            <Label text="Predictoras (Ctrl + clic)"/>
-            <ListView fx:id="lvPredictoras" prefHeight="150"/>
-            <Button fx:id="btnRegresion" text="Calcular regresión" onAction="#onRegresion" disable="true" maxWidth="Infinity"/>
-        </VBox>
+        <ScrollPane fitToWidth="true" prefWidth="270" styleClass="edge-to-edge">
+            <VBox spacing= "12" styleClass="lateral">
+                <VBox styleClass="card" spacing="8">
+                    <Label text="Exploración" styleClass="card-titulo"/>
+                    <Button fx:id="btnDescribir" text="Estadística descriptiva" 
+                            onAction="#onDescribir" disable="true" maxWidth="Infinity"/>
+                    <ComboBox fx:id="cbHistograma" promptText="Columna" maxWidth="Infinity" />
+                    <Button fx:id="btnHistograma" text="Histograma"
+                    onAction="#onHistograma" disable="true" maxWidth="Infinity"/>
+                </VBox>
+                
+                <VBox styleClass="card" spacing="8">
+                    <Label text="Correlation" styleClass="card-titulo"/>
+                    <ComboBox fx:id="cbMetodo" maxWidth="Infinity"/>
+                    <Button fx:id="btnCorrelacion" text="Calcular correlación"
+                    onAction="#onCorrelacion" disable="true" maxWidth="Infinity"/>
+                </VBox>
+                <VBox styleClass="card" spacing="8">
+                    <Label text="Agrupar" styleClass="card-titulo"/>
+                    <ComboBox fx:id="cbGrupo" promptText="Agrupar por" maxWidth="Infinity"/>
+                    <ComboBox fx:id="cbValor" promptText="Columna de valor" maxWidth="Infinity"/>
+                    <ComboBox fx:id="cbFuncion" maxWidth="Infinity"/>
+                    <Button fx:id="btnAgrupar" text="Agrupar"
+                    onAction="#onAgrupar" disable="true" maxWidth="Infinity"/>
+                </VBox>
+                <VBox styleClass="card" spacing="8">
+                    <Label text="Regresion Lineal" styleClass="card-titulo"/>
+                    <ComboBox fx:id="cbObjetivo" promptText="Variable objetivo" maxWidth="Infinity"/>
+                    <Label text="Predictoras (Ctrl + Clic)" styleClass="subtitulo"/>
+                    <ListView fx:id="lvPredictoras" prefHeight="130"/>
+                    <Button fx:id="btnRegresion" text="Calcular Regresión" 
+                            onAction="#onRegresion" disable="true" maxWidth="Infinity" />
+                </VBox>
+            </VBox>
+        </ScrollPane>
+    
     </left>
-
+<!--Aquí comienza el contenido central-->
     <center>
-        <TabPane fx:id="tabs">
+        <TabPane fx:id="tabs" styleClass="floating">
             <Tab text="Datos" closable="false">
-                <content><TableView fx:id="tablaDatos"/></content>
+                <content><TableView fx:id="tablaDatos" styleClass="striped"/></content>
             </Tab>
             <Tab text="Resultados" closable="false">
                 <content>
-                    <VBox>
-                        <TextArea fx:id="txtResumen" editable="false" prefRowCount="5"/>
-                        <TableView fx:id="tablaResultados" VBox.vgrow="ALWAYS"/>
-                    </VBox>
+                    <SplitPane orientation ="VERTICAL" dividerPositions="0.45">
+                        <VBox spacing="8">
+                            <padding><Insets top="8" right="8" bottom="8" left="8"/></padding>
+                            <TextArea fx:id="txtResumen" editable="false" prefRowCount="4" wrapText="true"/>
+                            <TableView fx:id="tablaResultados" styleClass="striped" VBox.vgrow="ALWAYS"/>
+                        </VBox>
+                        <StackPane fx:id="panelGrafico">
+                            <Label text="Aquí se visualiza el gráfico..." styleClass="subtitulo"/>
+                        </StackPane>
+                    </SplitPane>
                 </content>
             </Tab>
         </TabPane>
     </center>
-
+<!--Al final la barra de estado-->
     <bottom>
-        <Label fx:id="lblEstado" text="Sin datos cargados">
-            <padding><Insets top="4" right="10" bottom="4" left="10"/></padding>
-        </Label>
+        <HBox styleClass="estado" alignment="CENTER_LEFT" spacing="8">
+            <ProgressIndicator fx:id="spinner" visible="false" prefWidth="16" prefHeight="16"/>
+            <Label fx:id="lblEstado" text="Sin datos cargados"/>
+        </HBox>
     </bottom>
 </BorderPane>

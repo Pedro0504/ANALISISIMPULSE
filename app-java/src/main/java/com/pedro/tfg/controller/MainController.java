@@ -10,6 +10,8 @@ package com.pedro.tfg.controller;
 import com.pedro.tfg.model.TableData;
 import com.pedro.tfg.service.AnalysisService;
 import com.pedro.tfg.util.TableUtil;
+import com.pedro.tfg.util.ChartUtil;
+import com.pedro.tfg.model.Histograma;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -19,7 +21,13 @@ import java.util.function.Consumer;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.layout.StackPane;
 import javafx.stage.FileChooser;
+import atlantafx.base.theme.PrimerDark;
+import atlantafx.base.theme.PrimerLight;
+import javafx.application.Application;
+import javafx.scene.Node;
+
 
 
 /**
@@ -36,6 +44,13 @@ public class MainController {
     @FXML private Button btnDescribir, btnCorrelacion, btnAgrupar, btnRegresion;
     @FXML private ComboBox<String> cbMetodo, cbGrupo, cbValor, cbFuncion, cbObjetivo;
     @FXML private ListView<String> lvPredictoras;
+    @FXML private Label lblArchivo;
+    @FXML private Button btnTema, btnHistograma;
+    @FXML private ComboBox<String> cbHistograma;
+    @FXML private StackPane panelGrafico;
+    @FXML private ProgressIndicator spinner;
+    
+    private boolean oscuro = false;
     
     private AnalysisService service;
     
@@ -68,6 +83,8 @@ public class MainController {
             activarBotones(true);
             tabs.getSelectionModel().select(0);
             lblEstado.setText(f.getName() +" . " + info.rows() + "filas · " + info.cols() + " columnas");
+            cbHistograma.getItems().setAll(info.numeric());
+            lblArchivo.setText(f.getName());
         });
         
     }
@@ -76,14 +93,17 @@ public class MainController {
     @FXML
     private void onDescribir() {
         ejecutar("Calculando estadística ...", service::describe, t-> mostrarTabla(t, "Estadística descriptiva"));
-        
+        panelGrafico.getChildren().clear();
     }
 
     @FXML
     private void onCorrelacion() {
         String metodo = cbMetodo.getValue();
         ejecutar("Calculando correlación...", ()-> service.correlation(metodo),
-                t-> mostrarTabla(t, "Correlación (" + metodo + ")"));
+                t-> {mostrarTabla(t, "Correlación (" + metodo + ")");
+                    mostrarGrafico(ChartUtil.mapaCalor(t));}
+        );
+                
     }
 
     @FXML
@@ -103,7 +123,11 @@ public class MainController {
             
         }
         
-        ejecutar("Agrupando columnas...", ()-> service.groupby(grupo, valor, funcion), t-> mostrarTabla(t, "Agrupar por columnas"));
+        ejecutar("Agrupando columnas...", ()-> service.groupby(grupo, valor, funcion), t-> {
+            mostrarTabla(t, "Agrupación: " + funcion + " de " + valor + " por " + grupo);
+            mostrarGrafico(ChartUtil.barrasDesdeTabla(t, funcion + " de " + valor, valor));
+        });
+        
 
     }
 
@@ -145,21 +169,43 @@ public class MainController {
                     + "Filas utilizadas: " + r.rowsUsed() 
             );
             tabs.getSelectionModel().select(1);
-            lblEstado.setText("Regresión terminada");    
+            lblEstado.setText("Regresión terminada");
+            mostrarGrafico(ChartUtil.realVsPredicho(r.real(), r.predicho()));
         }
         );
          
     }
     
+    @FXML
+    private void onHistograma() {
+        String columna = cbHistograma.getValue();
+        if (columna == null) {
+            aviso("Selección incompleta", "No se puede crear el histograma", "Elige una columna numérica");
+            return;
+        }
+        ejecutar("Calculando histograma...", () -> service.histograma(columna, 10), h -> {
+            tablaResultados.getColumns().clear();
+            tablaResultados.getItems().clear();
+            txtResumen.setText("Histograma de " + h.column() + " (10 intervalos)");
+            mostrarGrafico(ChartUtil.histograma(h.labels(), h.counts(), h.column()));
+            tabs.getSelectionModel().select(1);
+            lblEstado.setText("Listo");
+        });
+    }
     
     private <T> void ejecutar(String mensaje, Callable<T> trabajo, Consumer<T> alTerminar){
         lblEstado.setText(mensaje);
+        spinner.setVisible(true);
         Task<T> task = new Task<>(){
             @Override protected T call() throws Exception{
             return trabajo.call();}
         };
-        task.setOnSucceeded(e -> alTerminar.accept(task.getValue()));
+        task.setOnSucceeded(e -> {
+            spinner.setVisible(false);
+            alTerminar.accept(task.getValue());
+        });
         task.setOnFailed(e ->{
+            spinner.setVisible(false);
             lblEstado.setText("Error");
             mostrarError(task.getException());
         });
@@ -176,11 +222,16 @@ public class MainController {
         lblEstado.setText("Listo");
     }
     
+    private void mostrarGrafico(Node grafico){
+        panelGrafico.getChildren().setAll(grafico);
+    }
+    
     private void activarBotones(boolean on){
         btnDescribir.setDisable(!on);
         btnCorrelacion.setDisable(!on);
         btnAgrupar.setDisable(!on);
         btnRegresion.setDisable(!on);
+        btnHistograma.setDisable(!on);
     }
     
     private void mostrarError(Throwable e) {
@@ -188,4 +239,25 @@ public class MainController {
         a.setHeaderText("No se pudo completar la operación");
         a.showAndWait();
     }
+    
+    @FXML
+    private void onTema(){
+        oscuro = !oscuro;
+        Application.setUserAgentStylesheet(oscuro
+                ? new PrimerDark().getUserAgentStylesheet()
+                : new PrimerLight().getUserAgentStylesheet()
+        );
+        btnTema.setText(oscuro ? "Modo Claro" : "Modo Oscuro");
+    }
+    
+    
+    public static void aviso(String title, String header, String content){
+        Alert aviso = new Alert(Alert.AlertType.WARNING);
+        aviso.setTitle(title);
+        aviso.setHeaderText(header);
+        aviso.setContentText(content);
+        aviso.showAndWait();
+        
+    }
+    
 }

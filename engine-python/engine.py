@@ -12,6 +12,7 @@ ACTIONS = {
     "correlation":estadistica.correlation,
     "groupby": estadistica.groupby,
     "regression": regresion.linear,
+    "histogram": estadistica.histogram
 }
 
 def log(msg):
