@@ -49,6 +49,7 @@ public class MainController {
     @FXML private ComboBox<String> cbHistograma;
     @FXML private StackPane panelGrafico;
     @FXML private ProgressIndicator spinner;
+    @FXML private StackPane rootPane;
     
     private boolean oscuro = false;
     
@@ -58,6 +59,7 @@ public class MainController {
     
     @FXML 
     private void initialize(){
+        rootPane.getStyleClass().add("tema-claro");
         cbMetodo.getItems().addAll("pearson","spearman", "kendall");
         cbMetodo.getSelectionModel().selectFirst();
         cbFuncion.getItems().addAll("mean", "sum", "count", "min", "max", "median");
@@ -248,6 +250,14 @@ public class MainController {
                 : new PrimerLight().getUserAgentStylesheet()
         );
         btnTema.setText(oscuro ? "Modo Claro" : "Modo Oscuro");
+        
+        if(oscuro){
+            rootPane.getStyleClass().remove("tema-claro");
+        }else{
+            if(!rootPane.getStyleClass().contains("tema-claro")){
+                rootPane.getStyleClass().add("tema-claro");
+            }
+        }
     }
     
     

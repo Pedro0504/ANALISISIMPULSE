@@ -1,18 +1,29 @@
-.app            { -fx-font-size: 13px; }
-
+.app            { -fx-font-size: 13px; 
+                  -fx-background-color:-color-bg-default;
+}
+.contenido-principal{
+    -fx-background-color:transparent;
+}
 .cabecera       { -fx-padding: 12 16;
-                  -fx-background-color: -color-bg-subtle;
+                  -fx-background-color: rgba(30, 40, 55, 0.88);
                   -fx-border-color: transparent transparent -color-border-default transparent; }
 .titulo-app     { -fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: -color-accent-fg; }
 .subtitulo      { -fx-text-fill: -color-fg-muted; }
 
-.lateral        { -fx-padding: 12; }
+.lateral        { -fx-padding: 12; 
+                  -fx-background-color: rgba(30, 40, 55, 0.82);
+                }
 .card           { -fx-background-color: -color-bg-default;
                   -fx-border-color: -color-border-default;
                   -fx-border-radius: 8; -fx-background-radius: 8;
-                  -fx-padding: 12; }
-.card-titulo    { -fx-font-size: 14px; -fx-font-weight: bold; }
-
+                  -fx-padding: 12; 
+                  -fx-background-color: rgba(40,50,65,0.90);  }
+.card-titulo    { -fx-font-size: 14px; -fx-font-weight: bold;
+                  
+                }
+.tema-claro .card-titulo{ -fx-text-fill: #FFFFFF;
+                    
+                }
 .panel-grafico  { -fx-padding: 12; }
 
 .estado         { -fx-padding: 6 16;

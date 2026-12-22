@@ -17,8 +17,10 @@ import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
+
 
 import java.io.IOException;
 
@@ -61,7 +63,9 @@ public class App extends Application {
         MainController controller = loader.getController();
         controller.init(new AnalysisService(bridge));
         
-        stage.setTitle("AnalisisImpulse");
+        stage.setTitle("AnalysisImpulse");
+        Image icono = new Image(App.class.getResourceAsStream("/images/app-logo.jpeg"));
+        stage.getIcons().add(icono);
         stage.setScene(scene);
         stage.show();
     }
