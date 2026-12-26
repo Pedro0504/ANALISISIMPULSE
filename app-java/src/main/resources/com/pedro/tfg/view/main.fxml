@@ -6,7 +6,8 @@
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.layout.Background?>
 
-        
+<!--Se inicia con los protocolos indicando el fichero que se utiliza como controlador, 
+la amplitud de la pantalla y una imagen de fondo-->
 <StackPane fx:id="rootPane" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/21"
             fx:controller="com.pedro.tfg.controller.MainController"
             prefWidth="1100" prefHeight="580" styleClass="app-root">
@@ -22,7 +23,9 @@
         </ImageView>
     <BorderPane styleClass="contenido-principal">
 
-        <!--A partir de aquí mostramos los elementos, lo primero es poner la cabecera-->
+        <!--A partir de aquí mostramos los elementos, la interfaz de usuario consta de una cabecera con el título y las opciones principales
+         ajenas al análisis, Guardar, Abrir archivo y los modos Oscuro y Claro,-->
+        
         <top>
             <HBox styleClass = "cabecera" alignment="CENTER_LEFT" spacing="12">
                 <ImageView fitWidth="38" fitHeight="38" preserveRatio="true" smooth="true">
@@ -33,13 +36,15 @@
                 <Label text= "AnalysisImpulse" styleClass= "titulo-app"/>
                 <Label fx:id="lblArchivo" text="Ningún archivo abierto" styleClass="subtitulo"/>
                 <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="btnGuardar" text="Guardar" onAction="#onGuardar" styleClass="accent" disable="true"/>
                 <Button text="Abrir archivo" onAction="#onAbrir" styleClass="accent"/>
+                <Button text="Abrir Repo" onAction="#onCargarAnalisis" styleClass="accent"/>
                 <Button fx:id="btnTema" text="Modo Oscuro" onAction ="#onTema" styleClass="button-outlined"/>
             </HBox>
         </top>
-        <!--A continuación el panel lateral-->
-
-
+        <!--A continuación el panel lateral, muestra las opciones de análisis, propias de cualquier
+        revisión estadística en investigación, incluimos los espacios de Exploración, Correlación, Agrupar
+        y Regresión Lineal, que son cuestiones básicas para transformar datos.-->
         <left>
             <ScrollPane fitToWidth="true" prefWidth="270" styleClass="edge-to-edge">
                 <VBox spacing= "12" styleClass="lateral">
@@ -53,7 +58,7 @@
                     </VBox>
 
                     <VBox styleClass="card" spacing="8">
-                        <Label text="Correlation" styleClass="card-titulo"/>
+                        <Label text="Correlación" styleClass="card-titulo"/>
                         <ComboBox fx:id="cbMetodo" maxWidth="Infinity"/>
                         <Button fx:id="btnCorrelacion" text="Calcular correlación"
                         onAction="#onCorrelacion" disable="true" maxWidth="Infinity"/>
@@ -78,7 +83,8 @@
             </ScrollPane>
 
         </left>
-    <!--Aquí comienza el contenido central-->
+    <!--Aquí comienza el contenido central, en el incluimos las opciones de regresar a la tabla original
+        o los resultados, también un panel en el que se muestran gráficos de ser necesario revisarlos.-->
         <center>
             <TabPane fx:id="tabs" styleClass="floating">
                 <Tab text="Datos" closable="false">
@@ -110,7 +116,8 @@
                 </Tab>
             </TabPane>
         </center>
-    <!--Al final la barra de estado-->
+    <!--Al final la barra de estado, que indica si hemos cargado datos o no. La mayoría de los botones
+    se habilitan luego de que los datos están listos.-->
         <bottom>
             <HBox styleClass="estado" alignment="CENTER_LEFT" spacing="8">
                 <ProgressIndicator fx:id="spinner" visible="false" prefWidth="16" prefHeight="16"/>

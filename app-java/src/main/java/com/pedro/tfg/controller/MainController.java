@@ -12,7 +12,12 @@ import com.pedro.tfg.service.AnalysisService;
 import com.pedro.tfg.util.TableUtil;
 import com.pedro.tfg.util.ChartUtil;
 import com.pedro.tfg.model.Histograma;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonArray;
 import java.io.File;
+
+import java.nio.file.Path;
+import java.nio.file.Files;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -50,6 +55,7 @@ public class MainController {
     @FXML private StackPane panelGrafico;
     @FXML private ProgressIndicator spinner;
     @FXML private StackPane rootPane;
+    @FXML private Button btnGuardar, btnCargar;
     
     private boolean oscuro = false;
     
@@ -73,6 +79,7 @@ public class MainController {
     private void onAbrir() {
         FileChooser fc = new FileChooser();
         fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV o Excel", "*.csv", "*.xlsx"));
+        
         File f = fc.showOpenDialog(tablaDatos.getScene().getWindow());
         if(f == null) return;
         
@@ -96,6 +103,7 @@ public class MainController {
     private void onDescribir() {
         ejecutar("Calculando estadística ...", service::describe, t-> mostrarTabla(t, "Estadística descriptiva"));
         panelGrafico.getChildren().clear();
+        habilitarGuardar();
     }
 
     @FXML
@@ -105,7 +113,7 @@ public class MainController {
                 t-> {mostrarTabla(t, "Correlación (" + metodo + ")");
                     mostrarGrafico(ChartUtil.mapaCalor(t));}
         );
-                
+        habilitarGuardar();       
     }
 
     @FXML
@@ -130,7 +138,7 @@ public class MainController {
             mostrarGrafico(ChartUtil.barrasDesdeTabla(t, funcion + " de " + valor, valor));
         });
         
-
+        habilitarGuardar();
     }
 
     @FXML
@@ -175,7 +183,7 @@ public class MainController {
             mostrarGrafico(ChartUtil.realVsPredicho(r.real(), r.predicho()));
         }
         );
-         
+        habilitarGuardar();
     }
     
     @FXML
@@ -193,6 +201,106 @@ public class MainController {
             tabs.getSelectionModel().select(1);
             lblEstado.setText("Listo");
         });
+        habilitarGuardar();
+    }
+    @FXML
+    private void onGuardar(){
+        try{
+            Path archivo = service.guardarAnalisis();
+            aviso("Análisis guardado","El análisis se ha guardado de forma correcta","Ubicación" + archivo.toString());
+            btnGuardar.setDisable(true);
+        }catch(IOException | IllegalStateException e){
+            aviso("Error al guardar","No se pudo guardar",e.getMessage());
+        }
+        
+    }
+    @FXML
+    public void onCargarAnalisis(){
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Abrir análisis guardado");
+        
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Archivos JSON", "*.json"));
+        
+        Path carpeta = service.getAnalisisDirectory();
+        if(Files.isDirectory(carpeta)){
+            chooser.setInitialDirectory(carpeta.toFile());
+        }
+        File archivo = chooser.showOpenDialog(tabs.getScene().getWindow());
+        if(archivo == null){
+            return;
+        }
+        try{
+            JsonObject analisis = service.cargarAnalisis(archivo.toPath());
+            mostrarAnalisisCargado(
+                    analisis.get("tipo").getAsString(),
+                    analisis.getAsJsonObject("resultados"),
+                    analisis.getAsJsonObject("parametros")
+            );
+            lblEstado.setText("Análisis cargado: " + archivo.getName());
+            
+        }catch(Exception e){
+            aviso("Error", "No se pudo abrir el archivo", e.getMessage());
+        }
+    }
+    
+    public void mostrarAnalisisCargado(String tipo, JsonObject r, JsonObject p){
+        switch(tipo){
+            case "descriptiva"->{
+                TableData t = TableData.fromJson(r);
+                mostrarTabla(t, "Estadística descriptiva");
+                panelGrafico.getChildren().clear();
+               
+            }
+            case "correlation" ->{
+                String metodo = p.get("method").getAsString();
+                TableData t = TableData.fromJson(r);
+                mostrarTabla(t, "Correlacion (" + metodo + ")");
+                mostrarGrafico(ChartUtil.mapaCalor(t));
+            }
+            case "groupby" ->{
+                String grupo = p.get("by").getAsString();
+                String valor = p.get("value").getAsString();
+                String funcion = p.get("func").getAsString();
+                
+                TableData t = TableData.fromJson(r);
+                mostrarTabla(t, "Agrupación: " + funcion + " de " + valor + " por " + grupo);
+                mostrarGrafico(ChartUtil.barrasDesdeTabla(t, funcion + " de " + valor, valor));
+            }
+            case "regression"->{
+                TableData coeficientes = TableData.fromJson(r.getAsJsonObject("coefficients"));
+                JsonObject plot = r.getAsJsonObject("plot");
+                
+                TableUtil.fill(tablaResultados, coeficientes);
+                txtResumen.setText(
+                        "REGRESIÓN LINEAL\n\n" + "Variable objetivo: " + p.get("target").getAsString() + 
+                        "\n" + "Predictoras: " + p.getAsJsonArray("features") + "\n\n"
+                        + "R2: " + r.get("r2").getAsDouble()+ "\n"
+                        + "MAE: " + r.get("mae").getAsDouble() + "\n"
+                        + "RMSE: " + r.get("rmse").getAsDouble() + "\n"
+                        + "Filas utilizadas: " + r.get("rows_used").getAsInt()
+                                    
+                );
+                mostrarGrafico(ChartUtil.realVsPredicho(
+                leerDoubles(plot.getAsJsonArray("real")),
+                leerDoubles(plot.getAsJsonArray("pred"))));
+            }
+            case "histogram" ->{
+                String columna = r.get("column").getAsString();
+                List<String> etiquetas = new ArrayList<>();
+                r.getAsJsonArray("labels").forEach(e-> etiquetas.add(e.getAsString()));
+                
+                tablaResultados.getColumns().clear();
+                tablaResultados.getItems().clear();
+                txtResumen.setText("Histograma de " + columna);
+                mostrarGrafico(ChartUtil.histograma(etiquetas, leerDoubles(r.getAsJsonArray("counts")), columna));
+            }
+            default ->{
+                aviso("Tipo no disponible","No se reconoce el tipo de análisis", tipo);
+                return;
+            }
+        }
+        tabs.getSelectionModel().select(1);
+        btnGuardar.setDisable(true);
     }
     
     private <T> void ejecutar(String mensaje, Callable<T> trabajo, Consumer<T> alTerminar){
@@ -226,6 +334,11 @@ public class MainController {
     
     private void mostrarGrafico(Node grafico){
         panelGrafico.getChildren().setAll(grafico);
+    }
+    private List<Double> leerDoubles(JsonArray arr){
+        List<Double> lista = new ArrayList<>();
+        arr.forEach(e->lista.add(e.getAsDouble()));
+        return lista;
     }
     
     private void activarBotones(boolean on){
@@ -270,4 +383,8 @@ public class MainController {
         
     }
     
+    
+    private void habilitarGuardar(){
+        btnGuardar.setDisable(false);
+    }
 }
