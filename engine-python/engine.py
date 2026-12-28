@@ -12,7 +12,9 @@ ACTIONS = {
     "correlation":estadistica.correlation,
     "groupby": estadistica.groupby,
     "regression": regresion.linear,
-    "histogram": estadistica.histogram
+    "histogram": estadistica.histogram,
+    "filters": estadistica.filters,
+    "reset_filters": estadistica.reset_filters
 }
 
 def log(msg):

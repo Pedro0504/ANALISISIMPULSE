@@ -23,8 +23,11 @@ def load(state, params):
         df = pd.read_excel(path)
     else:
         raise ValueError("Formato no soportado.Usa .csv o .xlsx.")
+    
     df.columns = df.columns.astype(str)
-    state["df"] = df
+
+    state["df_original"] = df.copy()
+    state["df"] = df.copy()
 
     return{
         "rows": len(df),

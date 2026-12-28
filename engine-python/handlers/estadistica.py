@@ -2,8 +2,49 @@ import numpy as np
 from pandas.api.types import is_numeric_dtype
 from handlers.comun import tabla, requiere_df
 
+
 FUNCIONES = {"mean", "sum", "count", "min", "max", "median"}
 METODOS = {"pearson", "spearman", "kendall"}
+
+
+"""Este handler se encarga de filtrar por filas o columnas y entregar a los servicios y 
+y el contrololador una tabla con los resultados del filtro, para aplicar los análisis solo 
+sobre esta selección"""
+
+
+def filters(state, params):
+    df = requiere_df(state)
+    
+    col_fila, operator, value = params.get("col_fila"), params.get("operator"), params.get("value")
+    if col_fila is None or operator is None or value is None:
+        raise ValueError("Faltan parámetros válidos")
+    if col_fila not in df.columns:
+        raise ValueError(f"No existe la columna: {col_fila}")
+
+    if operator == ">":
+        condicion = df[col_fila] > value
+
+    elif operator == "<":
+        condicion = df[col_fila] < value
+    elif operator == "==":
+        condicion = df[col_fila] == value
+    else: raise ValueError(f"Operador no válido: {operator}")
+
+    df_filtrado = df.loc[condicion].copy()
+    resultado = tabla(df_filtrado)
+    state["df"] = df_filtrado
+    return resultado
+
+def reset_filters(state, params):
+    df_original = state.get("df_original")
+    if df_original is None:
+        raise ValueError("Primero carga un archivo")
+    """Con esto recuperamos una copia del original para devolver al estado original."""
+    df_activo = df_original.copy()
+    state["df"] = df_activo
+    resultado = tabla(df_activo)
+    return resultado
+
 
 def describe(state, params):
     df = requiere_df(state)
@@ -47,5 +88,6 @@ def histogram(state, params):
     counts, edges = np.histogram(valores, bins=bins)
     labels = [f"{edges[i]: .1f}-{edges[i+1]:.1f}" for i in range(len(counts))]
 
-    return{"column": col, "labels": labels, "counts": counts.tolist()}
+    return{"column": col, "labels": labels, "counts": counts.tolist()
+    }
     
